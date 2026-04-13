@@ -11,6 +11,7 @@ class TestScreen extends StatefulWidget {
 }
 
 class _TestScreenState extends State<TestScreen> {
+  bool isFinished = false;
   List<Flashcard> remaining = [];
   List<Flashcard> wrong = [];
 
@@ -56,10 +57,11 @@ class _TestScreenState extends State<TestScreen> {
           index = 0;
         });
       } else {
-        setState(() {
-          feedback = 'Test Complete!';
-        });
-      }
+  setState(() {
+    feedback = 'Test Complete!';
+    isFinished = true;
+  });
+}
     }
 
     // keep focus active
@@ -81,36 +83,59 @@ class _TestScreenState extends State<TestScreen> {
       appBar: AppBar(title: const Text('Test Mode')),
       body: Padding(
         padding: const EdgeInsets.all(20),
+        child: isFinished
+    ? Center(
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              card.arabic,
+            const Text(
+              'Test Completed!',
+              style: TextStyle(fontSize: 24),
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-              ),
             ),
             const SizedBox(height: 20),
-            TextField(
-              controller: controller,
-              focusNode: focusNode,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => checkAnswer(),
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                hintText: 'Enter English meaning',
-              ),
-            ),
-            const SizedBox(height: 10),
+
             ElevatedButton(
-              onPressed: checkAnswer,
-              child: const Text('Submit'),
+              onPressed: () {
+                setState(() {
+                  remaining = List.from(widget.cards)..shuffle();
+                  wrong.clear();
+                  index = 0;
+                  isFinished = false;
+                  feedback = '';
+                });
+              },
+              child: const Text('Retest'),
             ),
-            const SizedBox(height: 10),
-            Text(feedback),
           ],
         ),
+      )
+    : Column(
+        children: [
+          Text(
+            card.arabic,
+            style: const TextStyle(fontSize: 32),
+          ),
+
+          const SizedBox(height: 20),
+
+          TextField(
+            controller: controller,
+            focusNode: focusNode,
+            onSubmitted: (_) => checkAnswer(),
+          ),
+
+          const SizedBox(height: 10),
+
+          ElevatedButton(
+            onPressed: checkAnswer,
+            child: const Text('Submit'),
+          ),
+
+          const SizedBox(height: 10),
+          Text(feedback),
+        ],
+      ),
       ),
     );
   }

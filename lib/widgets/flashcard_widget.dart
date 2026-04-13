@@ -35,89 +35,62 @@ class _FlashcardWidgetState extends State<FlashcardWidget>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: flip,
-      child: SizedBox(
-        height: 420,
-        width: double.infinity,
-        child: Stack(
+Widget build(BuildContext context) {
+  return GestureDetector(
+    onTap: flip,
+    child: AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final angle = _controller.value * pi;
+
+        return Transform(
           alignment: Alignment.center,
-          children: [
-            // 🔷 BACK CARD 1
-            Positioned(
-              top: 20,
-              child: _backgroundCard(scale: 0.95),
+          transform: Matrix4.rotationY(angle),
+          child: Container(
+            height: 250,
+            width: double.infinity,
+
+            // ✅ THIS is the ACTUAL card
+            decoration: BoxDecoration(
+              color: const Color(0xFF9FCB98), // card color
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: Colors.black,
+                width: 2,
+              ),
             ),
 
-            // 🔷 BACK CARD 2
-            Positioned(
-              top: 10,
-              child: _backgroundCard(scale: 0.97),
-            ),
-
-            // 🔷 MAIN CARD WITH FLIP
-            AnimatedBuilder(
-              animation: _controller,
-              builder: (context, child) {
-                final angle = _controller.value * pi;
-
-                return Transform(
-                  alignment: Alignment.center,
-                  transform: Matrix4.rotationY(angle),
-                  child: Container(
-                    height: 380,
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(28),
-                      color: Colors.white,
-                      boxShadow: [
-                        BoxShadow(
-                          blurRadius: 20,
-                          offset: const Offset(0, 10),
-                          color: Colors.black.withOpacity(0.08),
-                        )
-                      ],
-                    ),
-                    child: Stack(
-                      children: [
-
-                        // 🔷 TEXT
-                        Center(
-                          child: angle <= pi / 2
-                              ? Text(
-                                  widget.card.arabic,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontSize: 28,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                )
-                              : Transform(
-                                  alignment: Alignment.center,
-                                  transform: Matrix4.rotationY(pi),
-                                  child: Text(
-                                    widget.card.english,
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontSize: 26,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
+            child: Center(
+              child: angle <= pi / 2
+                  ? Text(
+                      widget.card.arabic,
+                      style: const TextStyle(
+                        fontSize: 28,
+                        color: Colors.black,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    )
+                  : Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.rotationY(pi),
+                      child: Text(
+                        widget.card.english,
+                        style: const TextStyle(
+                          fontSize: 28,
+                          color: Colors.black,
+                          fontWeight: FontWeight.bold,
                         ),
-                      ],
+                        textAlign: TextAlign.center,
+                      ),
                     ),
-                  ),
-                );
-              },
             ),
-          ],
-        ),
-      ),
-    );
-  }
+          ),
+        );
+      },
+    ),
+  );
+}
 
   Widget _backgroundCard({required double scale}) {
     return Transform.scale(
@@ -126,9 +99,13 @@ class _FlashcardWidgetState extends State<FlashcardWidget>
         height: 380,
         width: double.infinity,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(28),
-          color: Colors.grey.shade300,
-        ),
+  color: const Color(0xFF9FCB98),
+  borderRadius: BorderRadius.circular(20),
+  border: Border.all(
+    color: Colors.black,
+    width: 2,
+  ),
+),
       ),
     );
   }

@@ -15,11 +15,9 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
   int index = 0;
 
   void nextCard() {
-    if (index < widget.cards.length - 1) {
-      setState(() {
-        index++;
-      });
-    }
+    setState(() {
+      index++;
+    });
   }
 
   void shuffleCards() {
@@ -31,50 +29,63 @@ class _FlashcardScreenState extends State<FlashcardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    bool isFinished = index >= widget.cards.length;
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Flashcards'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('Flashcards')),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Column(
-          children: [
-            const SizedBox(height: 30),
+        padding: const EdgeInsets.all(20),
+        child: Center(
+          child: isFinished
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'You reached the end!',
+                      style: TextStyle(fontSize: 24),
+                    ),
+                    const SizedBox(height: 20),
 
-            // 🔷 CARD
-            FlashcardWidget(card: widget.cards[index]),
+                    ElevatedButton(
+                      onPressed: shuffleCards,
+                      child: const Text('Shuffle'),
+                    ),
 
-            const SizedBox(height: 40),
+                    const SizedBox(height: 10),
 
-            // 🔷 BUTTONS (styled better)
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _buildButton("Shuffle", shuffleCards),
-                _buildButton("Next", nextCard),
-              ],
-            ),
+                    ElevatedButton(
+                      onPressed: () {
+                        setState(() {
+                          index = 0;
+                        });
+                      },
+                      child: const Text('Repeat'),
+                    ),
+                  ],
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FlashcardWidget(
+                      card: widget.cards[index],
+                    ),
 
-            const Spacer(),
-          ],
+                    const SizedBox(height: 30),
+
+                    ElevatedButton(
+                      onPressed: nextCard,
+                      child: const Text('Next'),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    ElevatedButton(
+                      onPressed: shuffleCards,
+                      child: const Text('Shuffle'),
+                    ),
+                  ],
+                ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildButton(String text, VoidCallback onTap) {
-    return ElevatedButton(
-      onPressed: onTap,
-      style: ElevatedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 12),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(color: Colors.black),
       ),
     );
   }
